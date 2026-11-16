@@ -1,4 +1,4 @@
-# Publishes analysistoolbox to PyPI when the version in setup.py changes on master.
+# Publishes analysistoolbox to PyPI when the version in setup.py isn't on PyPI yet.
 # Requires a PYPI_API_TOKEN secret set in: GitHub repo → Settings → Secrets → Actions
 
 name: Upload Python Package
@@ -10,6 +10,7 @@ on:
       - master
     paths:
       - 'setup.py'
+      - '.github/workflows/python-publish.yml'
 
 permissions:
   contents: read
@@ -20,27 +21,23 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with:
-        fetch-depth: 2
 
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
         python-version: '3.x'
 
-    - name: Check if version changed
+    - name: Check if version is already on PyPI
       id: check_version
       run: |
         CURRENT=$(python -c "import re; m = re.search(r\"version=['\\\"]([^'\\\"]+)['\\\"]\", open('setup.py').read()); print(m.group(1))")
-        PREVIOUS=$(git show HEAD~1:setup.py 2>/dev/null | python -c "import re,sys; m = re.search(r\"version=['\\\"]([^'\\\"]+)['\\\"]\", sys.stdin.read()); print(m.group(1) if m else '')" || echo "")
         echo "current=$CURRENT" >> $GITHUB_OUTPUT
-        echo "previous=$PREVIOUS" >> $GITHUB_OUTPUT
-        if [ "$CURRENT" != "$PREVIOUS" ]; then
-          echo "should_publish=true" >> $GITHUB_OUTPUT
-          echo "Version changed: $PREVIOUS → $CURRENT"
-        else
+        if curl -sf "https://pypi.org/pypi/analysistoolbox/$CURRENT/json" > /dev/null; then
           echo "should_publish=false" >> $GITHUB_OUTPUT
-          echo "Version unchanged ($CURRENT), skipping publish"
+          echo "Version $CURRENT already on PyPI, skipping publish"
+        else
+          echo "should_publish=true" >> $GITHUB_OUTPUT
+          echo "Version $CURRENT not on PyPI, publishing"
         fi
 
     - name: Install build tools
