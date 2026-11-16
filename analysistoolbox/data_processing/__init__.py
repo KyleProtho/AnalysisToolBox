@@ -1,4 +1,5 @@
 from .AddDateNumberColumns import AddDateNumberColumns
+from .AddIndexOfDissimilarityColumn import AddIndexOfDissimilarityColumn
 from .AddLeadingZeros import AddLeadingZeros
 from .AddRowCountColumn import AddRowCountColumn
 from .AddTPeriodColumn import AddTPeriodColumn
