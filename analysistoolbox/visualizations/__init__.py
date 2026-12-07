@@ -7,6 +7,7 @@ from .PlotContingencyHeatmap import PlotContingencyHeatmap
 from .PlotCorrelationMatrix import PlotCorrelationMatrix
 from .PlotDensityByGroup import PlotDensityByGroup
 from .PlotDotPlot import PlotDotPlot
+from .PlotEventTimeline import PlotEventTimeline
 from .PlotHeatmap import PlotHeatmap
 from .PlotOverlappingAreaChart import PlotOverlappingAreaChart
 from .PlotRiskTolerance import PlotRiskTolerance
